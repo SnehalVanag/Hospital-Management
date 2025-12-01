@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Registration - Hospital Management System</title>
+    <link rel="stylesheet" href="/app/css/bootstrap.css">
+    <style>
+        body { background: #f7f7f7; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        .register-container { background: white; padding: 30px; max-width:480px; margin:50px auto; border-radius:6px; box-shadow:0 6px 22px rgba(0,0,0,0.08);} 
+        .btn-register { background:#2b6cb0; color:#fff; padding:10px; border:none; width:100%; border-radius:4px; }
+        .alert{ display:none; }
+    </style>
+</head>
+<body>
+    <div class="register-container">
+        <h2>Admin Register</h2>
+        <div id="alertBox" class="alert"></div>
+        <form id="adminRegisterForm">
+            <div>
+                <label for="name">Full Name</label>
+                <input id="name" name="name" class="form-control" required />
+            </div>
+            <div>
+                <label for="username">Username</label>
+                <input id="username" name="username" class="form-control" required />
+            </div>
+            <div>
+                <label for="email">Email</label>
+                <input id="email" name="email" type="email" class="form-control" required />
+            </div>
+            <div>
+                <label for="password">Password</label>
+                <input id="password" name="password" type="password" class="form-control" required />
+            </div>
+            <div style="margin-top:12px;">
+                <button class="btn-register" type="submit">Create Admin</button>
+            </div>
+        </form>
+        <p style="margin-top:12px;"><a href="/admin-login.html">Back to Admin Login</a></p>
+    </div>
+
+<script>
+document.getElementById('adminRegisterForm').addEventListener('submit', async function(e){
+    e.preventDefault();
+    const alertBox = document.getElementById('alertBox');
+    alertBox.style.display = 'none';
+
+    const payload = {
+        admin_name: document.getElementById('name').value,
+        admin_username: document.getElementById('username').value,
+        admin_email: document.getElementById('email').value,
+        admin_password: document.getElementById('password').value
+    };
+
+    try{
+        const res = await fetch('/admin-register', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+        });
+        const data = await res.json();
+        if(res.ok){
+            alertBox.className='alert alert-success';
+            alertBox.textContent = 'Admin registered successfully';
+            alertBox.style.display='block';
+            setTimeout(()=>{ window.location.href='/admin-login.html'; },1200);
+        } else {
+            alertBox.className='alert alert-danger';
+            alertBox.textContent = data.message || 'Registration failed';
+            alertBox.style.display='block';
+        }
+    }catch(err){
+        alertBox.className='alert alert-danger';
+        alertBox.textContent = 'Network error: ' + err.message;
+        alertBox.style.display='block';
+    }
+});
+</script>
+</body>
+</html>
